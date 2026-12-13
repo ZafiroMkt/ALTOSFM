@@ -135,8 +135,13 @@ function setupVolumeControl() {
 /* ============================================================
    METADATA EN VIVO (Icecast) + PORTADA DE ÁLBUM (iTunes)
    ============================================================ */
+/* Textos que el programa de transmisión manda cuando NO hay nombre de canción
+   (por ejemplo RocketBroadcaster envía "updinfo"). No se muestran en la web. */
+const JUNK_TITLES = ["updinfo", "-", "unknown", "untitled"];
+
 function normalizeTrack(track) {
-  return String(track || "").replace(/\s+/g, " ").trim();
+  const clean = String(track || "").replace(/\s+/g, " ").trim();
+  return JUNK_TITLES.includes(clean.toLowerCase()) ? "" : clean;
 }
 
 function splitTrack(track) {
@@ -284,7 +289,7 @@ function updateSchedule() {
 
 async function applyNowPlaying(rawTitle) {
   const clean = normalizeTrack(rawTitle);
-  if (!clean || clean === currentSong) return;
+  if (clean === currentSong) return;
 
   currentSong = clean;
   if (activeProgram) return; // mientras hay un programa al aire, manda el programa
