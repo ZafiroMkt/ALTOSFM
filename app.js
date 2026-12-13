@@ -213,7 +213,6 @@ const SCHEDULE = [
   { ...CIRCUITO_X, days: WEEKDAYS, start: "12:00", end: "14:00" },
   { name: "Cultivando la gaita", host: "Erick Paez", days: WEEKDAYS, start: "14:00", end: "16:00", image: "cultivando-la-gaita.png" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "16:00", end: "18:00" },
-  { name: "Sonidos de Mi Tierra", host: "Irma Gomez Parraga", days: [0], start: "08:00", end: "10:00", image: "sonidos-de-mi-tierra.png" },
   { name: "Italianissima", host: "Maribel Abate", days: [0], start: "10:00", end: "12:00", image: "italianissima.png" }
 ];
 
