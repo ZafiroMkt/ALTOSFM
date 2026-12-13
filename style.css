@@ -939,3 +939,52 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .grid-thumb { width: 46px; height: 46px; }
   .grid-badge { position: absolute; top: 0.45rem; right: 0.5rem; padding: 0.2rem 0.45rem; font-size: 0.55rem; }
 }
+
+/* Botón: postúlate como locutor */
+.grid-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(135deg, var(--gold) 0%, #d4a017 50%, var(--gold) 100%);
+  background-size: 200% 100%;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(184, 134, 11, 0.35);
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: ctaShift 4s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.grid-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(184, 134, 11, 0.45); }
+.grid-cta-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 1.1rem;
+  animation: ctaMic 2.4s ease-in-out infinite;
+}
+.grid-cta-text { display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.25; }
+.grid-cta-text strong { font-size: 0.88rem; font-weight: 800; }
+.grid-cta-text span {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.95;
+}
+@keyframes ctaShift {
+  0%, 100% { background-position: 0 0; }
+  50% { background-position: 100% 0; }
+}
+@keyframes ctaMic {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+}
