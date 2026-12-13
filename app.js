@@ -216,7 +216,7 @@ const MUSICA = { name: "Programación musical", host: "", tagline: "La mejor mú
 const CIRCUITO_X = { name: "Circuito X", host: "", tagline: "Conectados con Circuito X", image: "circuito-x.png" };
 
 const SCHEDULE = [
-  { name: "Punto Informativo", host: "José Savogal", days: WEEKDAYS, start: "06:30", end: "08:00", image: "punto-informativo.png" },
+  { ...MUSICA, days: WEEKDAYS, start: "06:30", end: "08:00" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "08:00", end: "10:00" },
   { ...MUSICA, days: WEEKDAYS, start: "10:00", end: "12:00" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "12:00", end: "14:00" },
