@@ -277,7 +277,163 @@ function renderNowPlaying() {
   }
 }
 
+/* ============================================================
+   PARRILLA DE PROGRAMACIÓN (sección animada)
+   Se arma sola con la lista SCHEDULE de arriba.
+   ============================================================ */
+const DAY_TABS = [
+  { day: 1, short: "Lun", long: "Lunes" },
+  { day: 2, short: "Mar", long: "Martes" },
+  { day: 3, short: "Mié", long: "Miércoles" },
+  { day: 4, short: "Jue", long: "Jueves" },
+  { day: 5, short: "Vie", long: "Viernes" },
+  { day: 6, short: "Sáb", long: "Sábado" },
+  { day: 0, short: "Dom", long: "Domingo" }
+];
+const gridTabs = document.getElementById("grid-tabs");
+const gridList = document.getElementById("grid-list");
+const gridClock = document.getElementById("grid-clock");
+let gridDay = null;         // día que eligió el oyente (null = hoy)
+let gridRenderedKey = "";
+
+function formatHour(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const mm = String(m).padStart(2, "0");
+  if (h === 12 && m === 0) return "12:00 m";
+  const suffix = h < 12 ? "am" : "pm";
+  return `${h % 12 || 12}:${mm} ${suffix}`;
+}
+
+function formatMinutes(total) {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return formatHour(`${h}:${m}`);
+}
+
+function renderGridTabs(today, selected) {
+  if (!gridTabs) return;
+  gridTabs.innerHTML = "";
+  DAY_TABS.forEach(({ day, short, long }) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "grid-tab";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(day === selected));
+    btn.setAttribute("aria-label", long + (day === today ? " (hoy)" : ""));
+    btn.textContent = short;
+    if (day === today) btn.classList.add("is-today");
+    btn.addEventListener("click", () => {
+      gridDay = day === today ? null : day;
+      renderGrid(true);
+    });
+    gridTabs.appendChild(btn);
+  });
+}
+
+function renderGrid(animate = false) {
+  if (!gridList) return;
+  const { day: today, minutes: now } = getVenezuelaNow();
+  const selected = gridDay === null ? today : gridDay;
+  const isToday = selected === today;
+  if (gridClock) gridClock.textContent = `Hora de Venezuela · ${formatMinutes(now)}`;
+
+  const programs = SCHEDULE.filter((p) => p.days.includes(selected)).sort(
+    (a, b) => toMinutes(a.start) - toMinutes(b.start)
+  );
+
+  // Solo se vuelve a dibujar si cambió el día o el programa al aire
+  const liveIndex = isToday
+    ? programs.findIndex((p) => now >= toMinutes(p.start) && now < toMinutes(p.end))
+    : -1;
+  const nextIndex = isToday
+    ? programs.findIndex((p) => toMinutes(p.start) > now)
+    : -1;
+  const key = `${today}|${selected}|${liveIndex}|${nextIndex}`;
+
+  if (key !== gridRenderedKey || animate) {
+    gridRenderedKey = key;
+    renderGridTabs(today, selected);
+    gridList.innerHTML = "";
+    gridList.classList.toggle("is-animated", animate || !gridList.dataset.ready);
+    gridList.dataset.ready = "1";
+
+    if (!programs.length) {
+      const li = document.createElement("li");
+      li.className = "grid-empty";
+      li.style.setProperty("--i", 0);
+      li.innerHTML =
+        '<i class="fas fa-music" aria-hidden="true"></i>' +
+        "<span>Música continua todo el día con lo mejor de Altos FM 🎶</span>";
+      gridList.appendChild(li);
+    }
+
+    programs.forEach((p, i) => {
+      const li = document.createElement("li");
+      li.className = "grid-item";
+      li.style.setProperty("--i", i);
+      if (i === liveIndex) li.classList.add("is-live");
+      else if (i === nextIndex) li.classList.add("is-next");
+      if (isToday && now >= toMinutes(p.end)) li.classList.add("is-past");
+
+      const img = document.createElement("img");
+      img.className = "grid-thumb";
+      img.src = PROGRAM_IMAGE_DIR + p.image;
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", () => { img.src = DEFAULT_COVER; }, { once: true });
+
+      const info = document.createElement("div");
+      info.className = "grid-info";
+      const time = document.createElement("p");
+      time.className = "grid-time";
+      time.textContent = `${formatHour(p.start)} – ${formatHour(p.end)}`;
+      const name = document.createElement("p");
+      name.className = "grid-name";
+      name.textContent = p.name;
+      const host = document.createElement("p");
+      host.className = "grid-host";
+      host.textContent = p.host ? `con ${p.host}` : p.tagline || "";
+      info.append(time, name);
+      if (host.textContent) info.appendChild(host);
+
+      if (li.classList.contains("is-live")) {
+        const bar = document.createElement("div");
+        bar.className = "grid-progress";
+        bar.innerHTML = "<span></span>";
+        info.appendChild(bar);
+      }
+
+      li.append(img, info);
+
+      if (li.classList.contains("is-live") || li.classList.contains("is-next")) {
+        const badge = document.createElement("span");
+        badge.className = "grid-badge";
+        badge.innerHTML = li.classList.contains("is-live")
+          ? '<span class="grid-eq" aria-hidden="true"><i></i><i></i><i></i></span>Al aire'
+          : "A continuación";
+        li.appendChild(badge);
+      }
+      gridList.appendChild(li);
+    });
+
+    // Que el programa al aire quede visible dentro de la lista
+    const live = gridList.querySelector(".is-live");
+    if (live && gridList.scrollHeight > gridList.clientHeight) {
+      gridList.scrollTop = live.offsetTop - gridList.offsetTop - 8;
+    }
+  }
+
+  // Barra de avance del programa al aire
+  if (liveIndex !== -1) {
+    const p = programs[liveIndex];
+    const pct = ((now - toMinutes(p.start)) / (toMinutes(p.end) - toMinutes(p.start))) * 100;
+    const fill = gridList.querySelector(".grid-progress span");
+    if (fill) fill.style.width = `${Math.max(2, Math.min(100, pct))}%`;
+  }
+}
+
 function updateSchedule() {
+  renderGrid();
   const program = findCurrentProgram();
   const key = program ? `${program.name}|${program.start}|${program.days.join(",")}` : "";
   if (key === activeProgramKey) return;

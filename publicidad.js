@@ -82,6 +82,5 @@ if (inCunas && inMeses && selPlan) {
   inMeses.addEventListener("input", calcular);
   selPlan.addEventListener("change", calcular);
   radios.forEach((r) => r.addEventListener("change", calcular));
-  if (chkPrograma) chkPrograma.addEventListener("change", calcular);
   calcular();
 }

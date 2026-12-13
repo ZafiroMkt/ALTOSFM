@@ -32,7 +32,7 @@
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
   />
-  <link rel="stylesheet" href="./style.css?v=22" />
+  <link rel="stylesheet" href="./style.css?v=23" />
 </head>
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -180,6 +180,17 @@
             <i class="fas fa-volume-up" aria-hidden="true"></i>
           </div>
         </section>
+
+        <section class="grid-card" id="parrilla" aria-labelledby="parrilla-titulo">
+          <div class="grid-head">
+            <h2 id="parrilla-titulo" class="grid-title">
+              <i class="fas fa-calendar-days" aria-hidden="true"></i> Parrilla de programación
+            </h2>
+            <p class="grid-clock"><i class="far fa-clock" aria-hidden="true"></i> <span id="grid-clock">Hora de Venezuela</span></p>
+          </div>
+          <div id="grid-tabs" class="grid-tabs" role="tablist" aria-label="Días de la semana"></div>
+          <ol id="grid-list" class="grid-list" aria-live="polite"></ol>
+        </section>
       </div>
 
       <section class="lvbp-section" aria-labelledby="lvbp-titulo">
@@ -252,8 +263,8 @@
   </a>
 
   <script src="https://unpkg.com/siriwave/dist/siriwave.umd.min.js"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
   <script type="module" src="./lvbp.js?v=3"></script>
-  <script src="./publicidad.js?v=10"></script>
+  <script src="./publicidad.js?v=11"></script>
 </body>
 </html>
