@@ -204,17 +204,21 @@ async function fetchAlbumCover(track) {
    - days: 0 = domingo, 1 = lunes ... 6 = sábado
    - start / end: hora de Venezuela en formato 24h ("06:30", "14:00")
    - image: nombre del archivo dentro de la carpeta /programas
+   - Para un bloque de solo música usa { ...MUSICA, days, start, end }
    ============================================================ */
 const SCHEDULE_TZ = "America/Caracas";
 const PROGRAM_IMAGE_DIR = "./programas/";
 const WEEKDAYS = [1, 2, 3, 4, 5];
+
+/* Bloque de música: sale en la parrilla, pero en el reproductor se ve la canción que suena */
+const MUSICA = { name: "Programación musical", host: "", tagline: "La mejor música de Altos FM", image: "../cover-altos.png", music: true };
 
 const CIRCUITO_X = { name: "Circuito X", host: "", tagline: "Conectados con Circuito X", image: "circuito-x.png" };
 
 const SCHEDULE = [
   { name: "Punto Informativo", host: "José Savogal", days: WEEKDAYS, start: "06:30", end: "08:00", image: "punto-informativo.png" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "08:00", end: "10:00" },
-  { name: "A prueba de error", host: "Nicole Bruzzo", days: WEEKDAYS, start: "10:00", end: "12:00", image: "a-prueba-de-error.png" },
+  { ...MUSICA, days: WEEKDAYS, start: "10:00", end: "12:00" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "12:00", end: "14:00" },
   { name: "Cultivando la gaita", host: "Erick Paez", days: WEEKDAYS, start: "14:00", end: "16:00", image: "cultivando-la-gaita.png" },
   { ...CIRCUITO_X, days: WEEKDAYS, start: "16:00", end: "18:00" },
@@ -247,7 +251,7 @@ function findCurrentProgram(date = new Date()) {
   const { day, minutes } = getVenezuelaNow(date);
   return (
     SCHEDULE.find(
-      (p) => p.days.includes(day) && minutes >= toMinutes(p.start) && minutes < toMinutes(p.end)
+      (p) => !p.music && p.days.includes(day) && minutes >= toMinutes(p.start) && minutes < toMinutes(p.end)
     ) || null
   );
 }
